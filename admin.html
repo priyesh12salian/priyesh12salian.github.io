@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin</title>
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+  <script>(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="ad">
+
+<!-- Shown while the sign-in state is being checked -->
+<main class="ad-gate" id="vLoading"><p class="ad-muted">Loading…</p></main>
+
+<!-- Firebase config has not been pasted into js/admin-config.js yet -->
+<main class="ad-gate" id="vSetup" hidden>
+  <div class="ad-card ad-gate-card">
+    <h1>Not set up yet</h1>
+    <p class="ad-muted">The Firebase project details are missing from <code>js/admin-config.js</code>.</p>
+  </div>
+</main>
+
+<main class="ad-gate" id="vLogin" hidden>
+  <div class="ad-card ad-gate-card">
+    <h1>Private area</h1>
+    <p class="ad-muted">Sign in to continue.</p>
+    <button class="ad-btn ad-btn-primary" id="btnSignIn" type="button">Sign in with Google</button>
+    <p class="ad-error" id="loginError" role="alert" hidden></p>
+  </div>
+</main>
+
+<!-- Signed in, but the database rules do not allow this account -->
+<main class="ad-gate" id="vDenied" hidden>
+  <div class="ad-card ad-gate-card">
+    <h1>No access</h1>
+    <p class="ad-muted">This account is not allowed to use this page.</p>
+    <p class="ad-muted ad-small">Account ID</p>
+    <code class="ad-uid" id="deniedUid"></code>
+    <div class="ad-row ad-center">
+      <button class="ad-btn" id="btnCopyUid" type="button">Copy ID</button>
+      <button class="ad-btn" id="btnDeniedOut" type="button">Sign out</button>
+    </div>
+  </div>
+</main>
+
+<div id="vApp" hidden>
+  <header class="ad-head">
+    <strong class="ad-title">Gym</strong>
+    <span class="ad-status" id="saveStatus" aria-live="polite"></span>
+    <button class="ad-btn ad-btn-sm" id="btnTheme" type="button">Theme</button>
+    <button class="ad-btn ad-btn-sm" id="btnSignOut" type="button">Sign out</button>
+  </header>
+  <nav class="ad-tabs" id="tabs" role="tablist" aria-label="Gym sections">
+    <button role="tab" data-tab="workout" aria-selected="true">Workout</button>
+    <button role="tab" data-tab="routine" aria-selected="false">Routine</button>
+    <button role="tab" data-tab="history" aria-selected="false">History</button>
+    <button role="tab" data-tab="progress" aria-selected="false">Progress</button>
+    <button role="tab" data-tab="cardio" aria-selected="false">Cardio</button>
+    <button role="tab" data-tab="exercises" aria-selected="false">Exercises</button>
+  </nav>
+  <main class="ad-main" id="view"></main>
+</div>
+
+<script type="module" src="js/admin.js"></script>
+</body>
+</html>
