@@ -81,7 +81,7 @@
     { g: 'Sections', t: 'Experience & Education', s: 'SankalvaX, Wesco, KPI, Freelance', u: '/#experience', k: 'timeline jobs roles career', i: '02' },
     { g: 'Sections', t: 'Skills & Certifications', s: 'NetSuite platform, integrations, AI tooling', u: '/#skills', k: 'suitescript suiteql certified oracle', i: '03' },
     { g: 'Sections', t: 'Case Studies', s: 'Four worked examples with scroll-through diagrams', u: '/#work', k: 'work portfolio', i: '04' },
-    { g: 'Sections', t: 'Projects', s: 'Nine builds plus latest GitHub repos', u: '/#projects', k: 'github repos', i: '05' },
+    { g: 'Sections', t: 'Projects', s: 'Nine builds', u: '/#projects', k: 'builds scripts', i: '05' },
     { g: 'Sections', t: 'How I can help', s: 'Services: implementation, SuiteScript, integrations, reporting, AI, training', u: '/#services', k: 'services hire consulting', i: '06' },
     { g: 'Sections', t: 'How I work', s: 'FAQ on engagement, time zones, hand-over', u: '/#how', k: 'faq retainer fixed scope ist remote', i: '07' },
     { g: 'Sections', t: 'Contact', s: 'LinkedIn, book a call, GitHub, résumé', u: '/#contact', k: 'email reach hire linkedin', i: '08' },
