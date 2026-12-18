@@ -1,10 +1,7 @@
-// Private gym tracker. Data lives in Firestore under users/{uid}; the security rules
-// (set in the Firebase console) allow a single account ID, so signing in with any
-// other Google account shows the "No access" screen and reads nothing.
-import { firebaseConfig } from './admin-config.js';
+// Gym tracker. No login: everything is saved in this browser's localStorage, so each
+// device keeps its own data. Backup exports and imports that data as a JSON file.
 import { EXERCISES, MUSCLES, EQUIP, slug } from './admin-exercises.js';
 
-const SDK = 'https://www.gstatic.com/firebasejs/10.12.2/';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -58,8 +55,6 @@ const lastFor = (exId, before) => {
 };
 
 // ---------- Views ----------
-const VIEWS = ['vLoading', 'vSetup', 'vLogin', 'vDenied', 'vApp'];
-const show = (id) => VIEWS.forEach(v => { $('#' + v).hidden = v !== id; });
 const status = (t) => { $('#saveStatus').textContent = t; };
 const view = $('#view');
 
@@ -469,93 +464,45 @@ window.addEventListener('pagehide', flush);
 
 // ---------- Data arriving from the store ----------
 const onData = () => {
-  if (!ready) { ready = true; loadDraft(ui.date); show('vApp'); render(); return; }
+  if (!ready) { ready = true; loadDraft(ui.date); render(); return; }
   if (ui.tab !== 'workout') { render(); return; }
   // Workout tab: take remote changes only when nothing is being typed or waiting to save
   const typing = view.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if (!saveTimer && !typing) { draft = S.sessions[ui.date] ? clone(S.sessions[ui.date]) : emptyDraft(ui.date); render(); }
 };
-const reset = () => { ready = false; S.sessions = {}; S.cardio = []; S.meta = clone(META0); draft = null; };
 
-// ---------- Stores ----------
-// Local store: only on localhost or file://, for trying the page without Firebase. Never active on the live site.
-const localStore = () => {
-  const KEY = 'gym-local';
-  const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
-  const write = () => localStorage.setItem(KEY, JSON.stringify(S));
-  return {
-    start() { const d = read(); S.sessions = d.sessions || {}; S.cardio = d.cardio || []; S.meta = { ...clone(META0), ...(d.meta || {}) }; onData(); },
-    signOut() { location.reload(); },
-    saveSession: write, deleteSession: write, saveCardio: write, deleteCardio: write, saveMeta: write
-  };
-};
+// ---------- Store: this browser's localStorage ----------
+const KEY = 'gym-data';
+const write = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { return Promise.reject(new Error('storage is full or blocked')); } };
+const adopt = (d) => { S.sessions = d.sessions || {}; S.cardio = d.cardio || []; S.meta = { ...clone(META0), ...(d.meta || {}) }; };
+store = { saveSession: write, deleteSession: write, saveCardio: write, deleteCardio: write, saveMeta: write };
 
-const firebaseStore = async () => {
-  const [{ initializeApp }, A, F] = await Promise.all([import(SDK + 'firebase-app.js'), import(SDK + 'firebase-auth.js'), import(SDK + 'firebase-firestore.js')]);
-  const app = initializeApp(firebaseConfig);
-  const auth = A.getAuth(app);
-  let db;
-  try { db = F.initializeFirestore(app, { localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) }); }
-  catch (e) { db = F.getFirestore(app); }
-  let unsubs = [], user = null;
-  const col = (name) => F.collection(db, 'users', user.uid, name);
-  const ref = (name, id) => F.doc(db, 'users', user.uid, name, id);
-  const stop = () => { unsubs.forEach(u => u()); unsubs = []; };
-  const denied = (err) => {
-    stop(); reset();
-    if (err.code === 'permission-denied') { $('#deniedUid').textContent = user ? user.uid : ''; show('vDenied'); }
-    else { $('#loginError').textContent = 'Could not load data: ' + (err.code || err.message); $('#loginError').hidden = false; show('vLogin'); }
-  };
-  const subscribe = () => {
-    const got = { s: false, c: false, m: false };
-    const done = (k) => { got[k] = true; if (got.s && got.c && got.m) onData(); };
-    unsubs = [
-      F.onSnapshot(col('sessions'), (q) => { S.sessions = {}; q.forEach(d => { S.sessions[d.id] = d.data(); }); done('s'); }, denied),
-      F.onSnapshot(col('cardio'), (q) => { S.cardio = []; q.forEach(d => S.cardio.push({ ...d.data(), id: d.id })); done('c'); }, denied),
-      F.onSnapshot(ref('meta', 'gym'), (d) => { S.meta = { ...clone(META0), ...(d.exists() ? d.data() : {}) }; done('m'); }, denied)
-    ];
-  };
-  A.onAuthStateChanged(auth, (u) => {
-    stop(); reset(); user = u;
-    if (!u) { show('vLogin'); return; }
-    show('vLoading'); subscribe();
-  });
-  return {
-    start() {},
-    async signIn() {
-      const err = $('#loginError'); err.hidden = true;
-      try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); }
-      catch (e) {
-        if (e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') return;
-        err.textContent = e.code === 'auth/unauthorized-domain' ? 'This website address is not on the Firebase authorised domains list yet.' : 'Sign-in failed: ' + (e.code || e.message);
-        err.hidden = false;
-      }
-    },
-    signOut: () => A.signOut(auth),
-    saveSession: (id, d) => F.setDoc(ref('sessions', id), d),
-    deleteSession: (id) => F.deleteDoc(ref('sessions', id)),
-    saveCardio: (id, d) => F.setDoc(ref('cardio', id), d),
-    deleteCardio: (id) => F.deleteDoc(ref('cardio', id)),
-    saveMeta: (m) => F.setDoc(ref('meta', 'gym'), m)
-  };
-};
+// ---------- Backup ----------
+$('#btnExport').addEventListener('click', () => {
+  flush();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ app: 'gym', version: 1, exportedAt: new Date().toISOString(), ...S }, null, 1)], { type: 'application/json' }));
+  a.download = `gym-backup-${today()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+$('#btnImport').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  let d;
+  try { d = JSON.parse(await file.text()); } catch (err) { d = null; }
+  if (!d || d.app !== 'gym' || typeof d.sessions !== 'object') { alert('That file is not a gym backup.'); return; }
+  const n = Object.keys(d.sessions).length;
+  if (!confirm(`Replace everything on this device with the backup (${n} workout${n === 1 ? '' : 's'})?`)) return;
+  clearTimeout(saveTimer); saveTimer = null;
+  adopt(d);
+  const failed = write();
+  if (failed) { failed.catch(err => status('Not saved: ' + err.message)); } else status('Backup restored');
+  loadDraft(ui.date); render();
+});
 
 // ---------- Boot ----------
-(async () => {
-  const isLocal = location.protocol === 'file:' || ['localhost', '127.0.0.1'].includes(location.hostname);
-  const configured = !!(firebaseConfig.apiKey && firebaseConfig.projectId);
-  try {
-    if (configured) store = await firebaseStore();
-    else if (isLocal) store = localStore();
-    else { show('vSetup'); return; }
-  } catch (e) {
-    $('#vLoading').innerHTML = '<p class="ad-muted">Could not start. Check your connection and reload.</p>';
-    return;
-  }
-  $('#btnSignIn').addEventListener('click', () => store.signIn());
-  const out = () => { flush(); store.signOut(); };
-  $('#btnSignOut').addEventListener('click', out);
-  $('#btnDeniedOut').addEventListener('click', out);
-  $('#btnCopyUid').addEventListener('click', () => { navigator.clipboard?.writeText($('#deniedUid').textContent); $('#btnCopyUid').textContent = 'Copied'; });
-  store.start();
-})();
+try { adopt(JSON.parse(localStorage.getItem(KEY)) || {}); } catch (e) { adopt({}); }
+onData();
