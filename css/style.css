@@ -541,6 +541,11 @@ html { color-scheme: light dark; }
 .foot-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-bottom: 12px; font-size: .85rem; }
 .foot-nav a { color: var(--muted); font-weight: 500; transition: color .2s; }
 .foot-nav a:hover { color: var(--accent); }
+footer p a { color: var(--muted); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; transition: color .2s; }
+footer p a:hover { color: var(--accent); }
+.support-head { margin-top: 56px; }
+.now-card p { color: var(--fg-soft); }
+.support-tag { font: 500 .68rem var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--teal); border: 1px solid var(--border); border-radius: 999px; padding: 2px 9px; }
 .inline-link { color: var(--accent); font-weight: 600; }
 .inline-link:hover { text-decoration: underline; }
 .section-foot { color: var(--muted); margin-top: 26px; font-size: .98rem; }
