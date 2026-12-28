@@ -114,7 +114,6 @@
     { g: 'Pages', t: 'Ask me anything', s: 'Post a NetSuite question on the board', u: '/ask.html', k: 'question ama discussion', i: 'AMA' },
     { g: 'Pages', t: 'Notes', s: 'All write-ups', u: '/notes.html', k: 'blog articles rss', i: 'N' },
     { g: 'Pages', t: 'Uses', s: 'The tools I work with and what each is for', u: '/uses.html', k: 'stack setup software sdf vscode postman', i: 'USE' },
-    { g: 'Pages', t: 'Support', s: 'What I can support on NetSuite, with the projects behind it', u: '/support.html', k: 'help services skills integrations ai agents mcp edi fedex ariba snowflake', i: 'SUP' },
     { g: 'Pages', t: 'Changelog', s: 'What changed on this site, by date', u: '/changelog.html', k: 'updates history releases', i: 'LOG' },
     { g: 'Pages', t: 'Snippets', s: 'SuiteScript 2.1 code you can copy', u: '/snippets.html', k: 'code', i: '{}' },
     { g: 'Pages', t: 'Résumé (PDF)', s: 'Two-page CV', u: '/assets/docs/Priyesh-Salian-Resume.pdf', k: 'cv download', i: 'PDF' },

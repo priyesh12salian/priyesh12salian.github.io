@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A quick quiz for you 💅</title>
+<meta name="description" content="It only takes 30 seconds. Promise.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A quick quiz for you 💅">
+<meta property="og:description" content="It only takes 30 seconds. Promise.">
+<meta property="og:url" content="https://priyesh12salian.github.io/quiz/">
+<!-- LINK PREVIEW IMAGE: must be an absolute URL. Change this (and twitter:image) if the site moves to another address. -->
+<meta property="og:image" content="https://priyesh12salian.github.io/quiz/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A quick quiz for you 💅">
+<meta name="twitter:description" content="It only takes 30 seconds. Promise.">
+<meta name="twitter:image" content="https://priyesh12salian.github.io/quiz/og.png">
+<meta name="theme-color" content="#FFF0F6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%85%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+/* ===== COLOURS: change them here ===== */
+:root {
+  --bg: #FFF0F6;        /* page background */
+  --glow: #FFD3E8;      /* soft glow behind the content */
+  --pink: #FF3D9A;      /* main buttons, logo */
+  --pink-deep: #E8268A; /* highlighted word in headings (darker so it stays readable) */
+  --ink: #4A1A3F;       /* headings, outlines, hard shadows */
+  --muted: #8A5F7D;     /* small text */
+  --card: #FFFFFF;      /* secondary buttons, slider track */
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --head: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column;
+  background: radial-gradient(ellipse 70% 55% at 50% 48%, var(--glow), transparent 72%) var(--bg);
+  color: var(--ink); font: 400 17px/1.5 var(--body);
+  overflow-x: hidden; overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
+}
+[hidden] { display: none !important; }
+
+/* ---- top and bottom ---- */
+.top { position: relative; z-index: 1; text-align: center; padding: calc(14px + env(safe-area-inset-top)) 16px 0; }
+.site-name { font: 600 13px/1 var(--head); letter-spacing: .18em; text-transform: uppercase; }
+.dots { display: flex; justify-content: center; gap: 7px; margin-top: 10px; }
+.dot { width: 10px; height: 10px; border-radius: 99px; border: 2px solid var(--ink); background: var(--card); transition: width .35s var(--spring), background-color .2s; }
+.dot.done { background: var(--pink); }
+.dot.now { width: 28px; background: var(--pink); }
+.foot { position: relative; z-index: 1; text-align: center; font-size: 12px; color: var(--muted); padding: 8px 16px calc(12px + env(safe-area-inset-bottom)); }
+
+/* ---- screens ---- */
+main { position: relative; z-index: 1; flex: 1; display: grid; place-items: center; padding: 12px 20px; }
+.screen { width: 100%; max-width: 670px; text-align: center; display: flex; flex-direction: column; align-items: center; }
+.screen.out { opacity: 0; transform: translateY(-18px); transition: opacity .1s ease-in, transform .1s ease-in; }
+.screen.in { animation: rise .2s var(--spring) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
+
+h1 { font: 600 36px/1.08 var(--head); letter-spacing: -.01em; margin: 0; text-wrap: balance; }
+h1:focus { outline: none; }
+h1 em { color: var(--pink-deep); font-style: italic; }
+.logo { font: 700 76px/1 var(--head); color: var(--pink); text-shadow: 0 4px 0 var(--ink); letter-spacing: -.02em; }
+.tagline { font-weight: 700; color: var(--muted); margin: 10px 0 26px; }
+.sub { font-size: 18px; font-weight: 600; margin: 12px 0 0; }
+.hint, .small { font-size: 14px; color: var(--muted); margin: 18px 0 0; }
+.big-emoji { font-size: 60px; line-height: 1; margin-bottom: 12px; }
+.emoji-row { font-size: 44px; line-height: 1; margin-top: 14px; letter-spacing: .1em; }
+.finale { font-size: 60px; font-weight: 700; }
+
+/* ---- buttons ---- */
+.btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; margin-top: 28px; }
+.slot { display: inline-block; }
+.btn {
+  font: 700 20px/1 var(--head); color: var(--ink); background: var(--card);
+  border: 3px solid var(--ink); border-radius: 999px; padding: 15px 34px; min-width: 124px;
+  box-shadow: 0 5px 0 var(--ink); cursor: pointer; user-select: none; -webkit-user-select: none;
+  transition: transform .08s ease-out, box-shadow .08s ease-out;
+}
+.btn.primary { background: var(--pink); color: #fff; }
+.btn:active { transform: translateY(4px) scale(.98); box-shadow: 0 1px 0 var(--ink); }
+.btn:focus-visible, .thumb:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+.screen > .btn { margin-top: 28px; }
+
+/* the button that runs away */
+.btn.runaway, .btn.runaway:active {
+  position: relative; z-index: 5; touch-action: none;
+  transform: translate(var(--dx, 0px), var(--dy, 0px)); box-shadow: 0 5px 0 var(--ink);
+  transition: transform .2s cubic-bezier(.3, 1.25, .6, 1);
+}
+
+/* ---- rigged slider ---- */
+.slider-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 14px; }
+.slider-label { font-size: 15px; font-weight: 700; }
+.track {
+  position: relative; width: 44px; height: 280px; height: clamp(170px, calc(100dvh - 400px), 280px);
+  background: var(--card); border: 3px solid var(--ink); border-radius: 999px;
+  box-shadow: inset 0 6px 10px rgba(74, 26, 63, .16);
+}
+.thumb {
+  position: absolute; left: 50%; bottom: -9px; width: 56px; height: 56px; border-radius: 50%;
+  background: var(--pink); border: 3px solid var(--ink); box-shadow: 0 4px 0 var(--ink);
+  display: grid; place-items: center; font-size: 26px; line-height: 1;
+  transform: translate(-50%, 0); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.thumb.dragging { cursor: grabbing; }
+.slider-msg { min-height: 26px; margin: 8px 0 0; font-weight: 700; }
+.btn.pop { margin-top: 8px; visibility: hidden; transform: scale(0); }
+.btn.pop.show { visibility: visible; transform: none; animation: pop .3s var(--spring); }
+.btn.pop.show:active { transform: translateY(4px) scale(.98); }
+@keyframes pop { from { transform: scale(0); } to { transform: none; } }
+
+/* ---- background decoration ---- */
+.deco { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.deco span { position: absolute; line-height: 1; }
+.float { font-size: 76px; animation: float 4s ease-in-out infinite; }
+.f1 { top: 13%; left: 7%; rotate: -14deg; }
+.f2 { top: 15%; right: 7%; rotate: 12deg; animation-delay: -1s; }
+.f3 { bottom: 12%; left: 8%; rotate: 10deg; animation-delay: -2s; }
+.f4 { bottom: 13%; right: 8%; rotate: -10deg; animation-delay: -3s; }
+@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -14px; } }
+.spark { color: var(--pink); font-size: 26px; animation: spark 2.4s ease-in-out infinite; }
+.s1 { top: 30%; left: 20%; }
+.s2 { top: 24%; right: 22%; animation-delay: -.8s; }
+.s3 { bottom: 26%; right: 17%; animation-delay: -1.6s; }
+@keyframes spark { 0%, 100% { scale: .6; opacity: .35; } 50% { scale: 1.15; opacity: 1; } }
+
+/* ---- toast ---- */
+.toast {
+  position: fixed; left: 50%; bottom: calc(44px + env(safe-area-inset-bottom)); z-index: 20;
+  transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+  background: var(--ink); color: #fff; font-weight: 700; font-size: 15px;
+  padding: 12px 22px; border-radius: 999px; max-width: calc(100vw - 32px); text-align: center;
+  transition: opacity .2s, transform .25s var(--spring);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (min-width: 768px) {
+  h1 { font-size: 60px; }
+  .logo { font-size: 128px; text-shadow: 0 6px 0 var(--ink); }
+  .finale { font-size: 104px; }
+  .sub { font-size: 21px; }
+  .tagline { font-size: 20px; }
+  .big-emoji { font-size: 80px; }
+}
+@media (max-width: 767px) {
+  .float { font-size: 34px; }
+  .f1 { top: 9px; left: 12px; } .f2 { top: 9px; right: 12px; }
+  .f3 { bottom: 34px; left: 12px; } .f4 { bottom: 34px; right: 12px; }
+  .spark { font-size: 15px; }
+  .s1 { top: 66px; left: 5%; } .s2 { top: 74px; right: 6%; } .s3 { bottom: 78px; right: 5%; }
+}
+@media (max-height: 620px) {
+  h1 { font-size: 30px; }
+  .btn-row, .screen > .btn { margin-top: 18px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float, .spark { animation: none; }
+  .screen.out { transform: none; }
+  .screen.in { animation: fade .2s both; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  .dot, .toast, .btn.runaway, .btn.runaway:active { transition-duration: .01s; }
+  .btn.pop.show { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="deco" aria-hidden="true">
+  <span class="float f1">💅</span><span class="float f2">🙄</span><span class="float f3">💀</span><span class="float f4">🫶</span>
+  <span class="spark s1">✦</span><span class="spark s2">✦</span><span class="spark s3">✦</span>
+</div>
+
+<header class="top">
+  <div class="site-name" data-t="siteName"></div>
+  <div class="dots" id="dots" role="img" aria-label="Step 1 of 6">
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+</header>
+
+<main>
+  <!-- Screen 1: intro -->
+  <section class="screen" data-screen="1">
+    <div class="logo" data-t="intro.logo" aria-hidden="true"></div>
+    <p class="tagline" data-t="intro.tagline"></p>
+    <h1 tabindex="-1" data-t="intro.heading"></h1>
+    <button type="button" class="btn primary" data-go="2" data-t="intro.button"></button>
+  </section>
+
+  <!-- Screen 2: the runaway "Yes" -->
+  <section class="screen" data-screen="2" hidden>
+    <h1 tabindex="-1" data-t="q1.heading"></h1>
+    <div class="btn-row">
+      <span class="slot"><button type="button" class="btn runaway" tabindex="-1" data-t="q1.yes"></button></span>
+      <button type="button" class="btn primary" data-go="3" data-t="q1.no"></button>
+    </div>
+    <p class="hint" data-t="q1.hint"></p>
+  </section>
+
+  <!-- Screen 3: fake congratulations -->
+  <section class="screen" data-screen="3" hidden>
+    <div class="big-emoji" data-t="congrats.emoji" aria-hidden="true"></div>
+    <h1 tabindex="-1" data-t="congrats.heading"></h1>
+    <p class="sub" data-t="congrats.sub"></p>
+    <button type="button" class="btn primary" data-go="4" data-t="congrats.button"></button>
+  </section>
+
+  <!-- Screen 4: the rigged slider -->
+  <section class="screen" data-screen="4" hidden>
+    <h1 tabindex="-1" data-t="slider.heading"></h1>
+    <p class="sub" data-t="slider.sub"></p>
+    <div class="slider-wrap">
+      <span class="slider-label" data-t="slider.top"></span>
+      <div class="track" id="track">
+        <div class="thumb" id="thumb" role="slider" tabindex="0" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span aria-hidden="true">💅</span></div>
+      </div>
+      <span class="slider-label" data-t="slider.bottom"></span>
+    </div>
+    <p class="slider-msg" id="sliderMsg" aria-live="polite"></p>
+    <button type="button" class="btn primary pop" id="sliderNext" data-go="5" data-t="slider.button"></button>
+  </section>
+
+  <!-- Screen 5: the runaway "No" -->
+  <section class="screen" data-screen="5" hidden>
+    <h1 tabindex="-1" data-t="q2.heading"></h1>
+    <div class="btn-row">
+      <button type="button" class="btn primary" data-go="6" data-t="q2.yes"></button>
+      <span class="slot"><button type="button" class="btn runaway" tabindex="-1" data-t="q2.no"></button></span>
+    </div>
+    <p class="hint" data-t="q2.hint"></p>
+  </section>
+
+  <!-- Screen 6: the ending -->
+  <section class="screen" data-screen="6" hidden>
+    <h1 class="finale" tabindex="-1" data-t="end.heading"></h1>
+    <div class="emoji-row" data-t="end.emoji" aria-hidden="true"></div>
+    <p class="sub" data-t="end.sub"></p>
+    <div class="btn-row">
+      <button type="button" class="btn primary" id="shareBtn" data-t="end.share"></button>
+      <button type="button" class="btn" id="againBtn" data-t="end.again"></button>
+    </div>
+    <p class="small" data-t="end.small"></p>
+  </section>
+  <noscript><p>This quiz needs JavaScript turned on.</p></noscript>
+</main>
+
+<footer class="foot" data-t="footer"></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Confetti library. If it fails to load, the quiz still works, just without confetti. -->
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" async></script>
+<script>
+/* ===== ALL TEXT: change it here. Small HTML such as <em> is allowed. ===== */
+const CONFIG = {
+  siteName: 'tl;dr.',
+  footer: 'tl;dr. · made with zero guilt',
+  intro: {
+    logo: 'tl;dr.',
+    tagline: 'the official quiz for long texts',
+    heading: 'Did you honestly expect me to read that?',
+    button: 'Start →'
+  },
+  q1: {
+    heading: 'Be serious. Was I <em>ever</em> going to finish it?',
+    yes: 'Yes',            // runs away
+    no: 'No',
+    hint: '(think carefully)'
+  },
+  congrats: {
+    emoji: '🎉',
+    heading: 'Correct! That was a whole novel.',
+    sub: 'And nobody ordered the paperback.',
+    button: 'Keep going 💀'
+  },
+  slider: {
+    heading: "Let's measure how much I care",
+    sub: 'Go on, drag it up. Be honest.',
+    top: 'Deeply invested 🥺',
+    bottom: 'Not even slightly 😌',
+    button: 'Sounds accurate 🔔',
+    afterTwo: "Weird, it won't stay up 🤭",
+    afterFour: "It's not broken. That's the answer. 💀",
+    ariaLabel: 'How much I care'
+  },
+  q2: {
+    heading: 'So, will you stop sending me essays?',
+    yes: 'Yes',
+    no: 'No',              // runs away
+    hint: '(one of these works)'
+  },
+  end: {
+    heading: 'FINALLY.',
+    emoji: '💅💅💅',
+    sub: "Great talk. Let's never do it again ✨",
+    share: 'Send to a friend 💌',
+    again: 'Play again 🔁',
+    small: 'For anyone who types in paragraphs.'
+  },
+  share: {
+    title: 'A quick quiz for you 💅',
+    copied: 'Link copied. Use it wisely 💅',
+    failed: "Couldn't copy. Grab the link from the address bar."
+  },
+  confettiColors: ['#FF3D9A', '#FFD54A', '#FF9BCB', '#FFFFFF', '#A95CFF']
+};
+
+(function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const reduced = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const buzz = (p) => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+
+  // Fill every text from CONFIG
+  $$('[data-t]').forEach(el => {
+    const v = el.dataset.t.split('.').reduce((o, k) => (o == null ? o : o[k]), CONFIG);
+    if (v != null) el.innerHTML = v;
+  });
+  $('#thumb').setAttribute('aria-label', CONFIG.slider.ariaLabel);
+
+  /* ---------- Screens ---------- */
+  const screens = $$('.screen');
+  const dots = $$('.dot');
+  const dotsBox = $('#dots');
+  let current = 1, busy = false;
+  const enter = {}, leave = {};
+
+  function paintDots(n) {
+    dots.forEach((d, i) => { d.classList.toggle('done', i < n - 1); d.classList.toggle('now', i === n - 1); });
+    dotsBox.setAttribute('aria-label', 'Step ' + n + ' of ' + screens.length);
+  }
+  function go(n) {
+    if (busy || n === current) return;
+    busy = true;
+    const from = screens[current - 1], to = screens[n - 1];
+    if (leave[current]) leave[current]();
+    from.classList.add('out');
+    setTimeout(() => {
+      from.hidden = true; from.classList.remove('out');
+      to.hidden = false; to.classList.add('in');
+      current = n; paintDots(n);
+      const h = $('h1', to); if (h) h.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+      if (enter[n]) enter[n]();
+      setTimeout(() => { to.classList.remove('in'); busy = false; }, 210);
+    }, 100);
+  }
+  $$('[data-go]').forEach(b => b.addEventListener('click', () => go(+b.dataset.go)));
+  paintDots(1);
+
+  /* ---------- 5.1 Runaway buttons ---------- */
+  const runaways = $$('.runaway').map(btn => {
+    const slot = btn.parentElement;
+    const other = $('.btn:not(.runaway)', slot.parentElement);
+    let dx = 0, dy = 0, last = 0;
+    const apply = () => { btn.style.setProperty('--dx', dx + 'px'); btn.style.setProperty('--dy', dy + 'px'); };
+    const M = 16;
+
+    function geometry() {
+      const s = slot.getBoundingClientRect(), o = other.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+      const minX = M, maxX = Math.max(M, vw - s.width - M);
+      const minY = Math.max(M, Math.min(s.top - 180, vh - s.height - M));
+      const maxY = Math.max(minY, Math.min(vh - s.height - M, s.top + 180));
+      return { s, o, minX, maxX, minY, maxY };
+    }
+    // A spot is allowed if it does not touch the other button and is not under the pointer
+    function allowed(g, x, y, px, py) {
+      const w = g.s.width, h = g.s.height, pad = 12;
+      const hitsOther = x < g.o.right + pad && x + w > g.o.left - pad && y < g.o.bottom + pad && y + h > g.o.top - pad;
+      if (hitsOther) return false;
+      if (px != null && px > x - 24 && px < x + w + 24 && py > y - 24 && py < y + h + 24) return false;
+      return true;
+    }
+    function dodge(px, py, force) {
+      const now = performance.now();
+      if (!force && now - last < 120) return;
+      last = now;
+      const g = geometry(), cx = g.s.left + dx, cy = g.s.top + dy;
+      for (let i = 0; i < 80; i++) {
+        const x = g.minX + Math.random() * (g.maxX - g.minX);
+        const y = g.minY + Math.random() * (g.maxY - g.minY);
+        if (!allowed(g, x, y, px, py)) continue;
+        // first 12 tries insist on an obvious jump of 90px or more
+        if (i < 12 && Math.hypot(x - cx, y - cy) < 90) continue;
+        dx = x - g.s.left; dy = y - g.s.top; apply(); buzz(40);
+        return;
+      }
+    }
+    btn.addEventListener('pointerenter', e => dodge(e.clientX, e.clientY));
+    btn.addEventListener('pointermove', e => dodge(e.clientX, e.clientY));
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); dodge(e.clientX, e.clientY); });
+    btn.addEventListener('click', e => e.preventDefault());   // no action, ever
+
+    return {
+      reset() { dx = 0; dy = 0; apply(); },
+      refit() {   // after resize or rotation: keep it on screen and off the other button
+        if (!dx && !dy) return;
+        if (btn.closest('.screen').hidden) { dx = 0; dy = 0; apply(); return; }
+        const g = geometry(), x = g.s.left + dx, y = g.s.top + dy;
+        const inside = x >= g.minX - 1 && x <= g.maxX + 1 && y >= g.minY - 1 && y <= g.maxY + 1;
+        if (!inside || !allowed(g, x, y)) dodge(null, null, true);
+      }
+    };
+  });
+  let rz;
+  const refitAll = () => { clearTimeout(rz); rz = setTimeout(() => runaways.forEach(r => r.refit()), 120); };
+  window.addEventListener('resize', refitAll);
+  window.addEventListener('orientationchange', refitAll);
+  enter[2] = enter[5] = () => runaways.forEach(r => r.reset());
+
+  /* ---------- 5.2 Rigged slider ---------- */
+  const track = $('#track'), thumb = $('#thumb'), msg = $('#sliderMsg'), nextBtn = $('#sliderNext');
+  let y = 0, attempts = 0, dragging = false, touched = false, startY = 0, startPos = 0, anim = null, idle = null;
+  const travel = () => Math.max(40, track.clientHeight - 38);   // how far the thumb can go up, in px
+  const tf = (v) => 'translate(-50%, ' + (-v) + 'px)';
+  function setY(v) {
+    y = v; thumb.style.transform = tf(v);
+    thumb.setAttribute('aria-valuenow', String(Math.round(100 * v / travel())));
+  }
+  function stopAnim() { if (anim) { try { anim.cancel(); } catch (e) {} anim = null; } }
+
+  function fall() {   // every fall is one failed attempt
+    const from = y;
+    dragging = false; thumb.classList.remove('dragging');
+    setY(0);
+    stopAnim();
+    if (!reduced() && thumb.animate) {
+      const down = 'cubic-bezier(.55, 0, 1, .45)', up = 'cubic-bezier(0, .55, .45, 1)';
+      anim = thumb.animate([
+        { transform: tf(from), easing: down },
+        { transform: tf(0), offset: .42, easing: up },
+        { transform: tf(Math.min(34, from * .3)), offset: .62, easing: down },
+        { transform: tf(0), offset: .8, easing: up },
+        { transform: tf(Math.min(10, from * .1)), offset: .9, easing: down },
+        { transform: tf(0) }
+      ], { duration: 650 });
+    }
+    buzz([50, 30, 50]);
+    attempts++;
+    if (attempts >= 1) nextBtn.classList.add('show');
+    if (attempts >= 4) msg.textContent = CONFIG.slider.afterFour;
+    else if (attempts >= 2) msg.textContent = CONFIG.slider.afterTwo;
+  }
+
+  thumb.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    touched = true; clearTimeout(idle);
+    stopAnim(); setY(0);
+    dragging = true; thumb.classList.add('dragging');
+    startY = e.clientY; startPos = 0;
+    try { thumb.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  thumb.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const t = travel();
+    setY(Math.max(0, Math.min(t, startPos + (startY - e.clientY))));
+    if (y > t * .5) {   // past halfway: it escapes the grip
+      try { thumb.releasePointerCapture(e.pointerId); } catch (err) {}
+      fall();
+    }
+  });
+  const letGo = () => {
+    if (!dragging) return;
+    if (y > 3) fall(); else { dragging = false; thumb.classList.remove('dragging'); setY(0); }
+  };
+  thumb.addEventListener('pointerup', letGo);
+  thumb.addEventListener('pointercancel', letGo);
+  thumb.addEventListener('lostpointercapture', letGo);
+  thumb.addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowRight') return;
+    e.preventDefault();
+    touched = true; clearTimeout(idle);
+    stopAnim(); setY(travel() * .35); fall();
+  });
+
+  function hintHop() {   // untouched for 5 seconds: a small hop to show it can be dragged
+    if (touched || current !== 4) return;
+    if (!reduced() && thumb.animate && !dragging) {
+      thumb.animate([{ transform: tf(0) }, { transform: tf(10), offset: .4 }, { transform: tf(0), offset: .75 }, { transform: tf(3), offset: .88 }, { transform: tf(0) }], { duration: 520, easing: 'ease-out' });
+    }
+    idle = setTimeout(hintHop, 5000);
+  }
+  function resetSlider() {
+    clearTimeout(idle); stopAnim();
+    attempts = 0; touched = false; dragging = false;
+    thumb.classList.remove('dragging');
+    setY(0); msg.textContent = ''; nextBtn.classList.remove('show');
+  }
+  enter[4] = () => { clearTimeout(idle); if (!touched) idle = setTimeout(hintHop, 5000); };
+  leave[4] = () => clearTimeout(idle);
+
+  /* ---------- 5.3 Confetti ---------- */
+  let sideBurst = null;
+  function party() {
+    if (reduced() || typeof window.confetti !== 'function') return;
+    const colors = CONFIG.confettiColors, fire = (o) => { try { window.confetti(Object.assign({ colors, disableForReducedMotion: true }, o)); } catch (e) {} };
+    const origin = { x: .5, y: .78 };
+    fire({ particleCount: 80, spread: 70, startVelocity: 58, origin });
+    fire({ particleCount: 70, spread: 110, startVelocity: 42, origin });
+    fire({ particleCount: 50, spread: 140, startVelocity: 28, decay: .92, scalar: 1.2, origin });
+    clearTimeout(sideBurst);
+    sideBurst = setTimeout(() => {
+      fire({ particleCount: 120, angle: 55, spread: 60, startVelocity: 55, origin: { x: 0, y: .65 } });
+      fire({ particleCount: 120, angle: 125, spread: 60, startVelocity: 55, origin: { x: 1, y: .65 } });
+    }, 500);
+  }
+  enter[6] = party;
+  leave[6] = () => clearTimeout(sideBurst);
+
+  /* ---------- 5.4 Share ---------- */
+  const toastEl = $('#toast');
+  let toastTimer;
+  function toast(text) {
+    toastEl.textContent = text; toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+  }
+  function legacyCopy(text) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (e) { return false; }
+  }
+  $('#shareBtn').addEventListener('click', async () => {
+    const url = location.href.split('#')[0];
+    if (navigator.share) {
+      try { await navigator.share({ title: CONFIG.share.title, url }); return; }
+      catch (e) { if (e && e.name === 'AbortError') return; }   // closed the share sheet: do nothing
+    }
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) { ok = legacyCopy(url); }
+    toast(ok ? CONFIG.share.copied : CONFIG.share.failed);
+  });
+
+  /* ---------- Play again ---------- */
+  $('#againBtn').addEventListener('click', () => {
+    resetSlider();
+    runaways.forEach(r => r.reset());
+    go(1);
+  });
+})();
+</script>
+</body>
+</html>
