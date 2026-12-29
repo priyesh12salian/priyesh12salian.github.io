@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside a mechanical watch — Priyesh Salian</title>
+<meta name="description" content="A scroll-through teardown of a mechanical watch with a live 3D model: crystal, dial, hands, mainspring, gear train, escapement, balance, bridges, rotor and caseback.">
+<link rel="canonical" href="https://priyesh12salian.github.io/watch/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Priyesh Salian">
+<meta property="og:title" content="Inside a mechanical watch">
+<meta property="og:description" content="A scroll-through teardown with a live 3D model. Thirteen layers, front to back.">
+<meta property="og:url" content="https://priyesh12salian.github.io/watch/">
+<meta property="og:image" content="https://priyesh12salian.github.io/watch/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Inside a mechanical watch">
+<meta name="twitter:description" content="A scroll-through teardown with a live 3D model. Thirteen layers, front to back.">
+<meta name="twitter:image" content="https://priyesh12salian.github.io/watch/og.png">
+<meta name="theme-color" content="#f4efe4">
+<link rel="icon" href="/assets/images/favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<!-- Google Analytics 4 -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-YEP2NZD2GF');
+  window.addEventListener('load', function () {
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=G-YEP2NZD2GF'; document.head.appendChild(s);
+  });
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<style>
+@font-face { font-family: "Inter"; font-style: normal; font-weight: 400 800; font-display: swap; src: url(/assets/fonts/inter-latin.woff2) format("woff2"); }
+:root {
+  color-scheme: light;
+  --paper: #f4efe4; --ink: #201c17; --soft: #5f574c; --rule: #d8cfbd; --ruby: #a3122f; --brass: #8a6a1f;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 18px/1.62 var(--serif); overflow-x: clip; }
+a { color: var(--ruby); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, canvas:focus-visible { outline: 2px solid var(--ruby); outline-offset: 3px; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+
+/* the 3D stage stays put while the text scrolls past */
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; border-right: 1px solid var(--rule); background: radial-gradient(ellipse at 50% 46%, #fbf8f1, var(--paper) 70%); }
+.stage-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px 0; font: 600 11.5px/1 var(--sans); letter-spacing: .12em; text-transform: uppercase; color: var(--soft); }
+.stage-top a { color: var(--soft); text-decoration: none; }
+.stage-top a:hover { color: var(--ruby); }
+.view { position: relative; flex: 1; min-height: 0; }
+#gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .6s; }
+.stage.ready #gl { opacity: 1; }
+.stage.dragging #gl { cursor: grabbing; }
+#labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.lab { position: absolute; left: 0; top: 0; font: 600 11.5px/1 var(--sans); letter-spacing: .03em; color: var(--ink); white-space: nowrap; opacity: 0; visibility: hidden; transition: opacity .35s; padding: 5px 8px 5px 14px; margin: -11px 0 0 -4px; }
+.lab.on { visibility: visible; }
+.lab::before { content: ""; position: absolute; left: 0; top: 7px; width: 8px; height: 8px; border-radius: 50%; background: var(--ruby); box-shadow: 0 0 0 2px var(--paper); }
+.lab::after { content: ""; position: absolute; inset: 0 0 0 11px; background: rgba(244, 239, 228, .86); border-radius: 4px; z-index: -1; }
+.lab.flip { margin-left: 4px; padding: 5px 14px 5px 8px; translate: -100% 0; }
+.lab.flip::before { left: auto; right: 0; }
+.lab.flip::after { inset: 0 11px 0 0; }
+.stage-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 18px 14px; font: 500 12.5px/1.2 var(--sans); color: var(--soft); }
+.ctl { display: flex; gap: 8px; }
+.ctl button { font: 600 12.5px/1 var(--sans); color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+.ctl button:hover { border-color: var(--ink); }
+.ctl button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.no-gl-msg { display: none; position: absolute; inset: 0; place-items: center; text-align: center; padding: 30px; color: var(--soft); font: 500 15px/1.5 var(--sans); }
+.stage.no-gl .no-gl-msg { display: grid; }
+.stage.no-gl .stage-foot { visibility: hidden; }
+
+/* the text */
+article { padding: 0 clamp(22px, 4.4vw, 64px); }
+section { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; padding: 56px 0; max-width: 34em; }
+section + section { border-top: 1px solid var(--rule); }
+.kicker { font: 700 11.5px/1 var(--sans); letter-spacing: .16em; text-transform: uppercase; color: var(--brass); margin: 0 0 14px; }
+h1, h2 { font-weight: 600; line-height: 1.1; letter-spacing: -.012em; margin: 0 0 .5em; text-wrap: balance; }
+h1 { font-size: clamp(40px, 4.6vw, 60px); }
+h2 { font-size: clamp(30px, 3vw, 40px); }
+p { margin: 0 0 1em; }
+.lede { font-size: 1.14em; line-height: 1.5; }
+.hint { font: 500 13.5px/1.5 var(--sans); color: var(--soft); margin-top: 6px; }
+dl.path { margin: 6px 0 1em; display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; font-size: .95em; }
+dl.path dt { font: 700 12px/1.9 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ruby); white-space: nowrap; }
+dl.path dd { margin: 0; }
+.fact { border-left: 3px solid var(--brass); padding: 2px 0 2px 16px; margin: 6px 0 1em; font-size: .93em; color: var(--soft); }
+.fact b { color: var(--ink); font-weight: 600; }
+table.ratios { border-collapse: collapse; width: 100%; font: 500 14px/1.4 var(--sans); margin: 6px 0 1.1em; }
+table.ratios th, table.ratios td { text-align: left; padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+table.ratios th { font-weight: 700; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--soft); }
+.end { font: 500 14px/1.6 var(--sans); color: var(--soft); }
+
+@media (max-width: 860px) {
+  body { font-size: 17px; }
+  .layout { display: block; }
+  .stage { height: 46vh; height: 46svh; z-index: 2; border-right: 0; border-bottom: 1px solid var(--rule); background: var(--paper); }
+  .stage-top { padding: 10px 14px 0; font-size: 10.5px; }
+  .stage-foot { padding: 0 14px 8px; }
+  .stage-foot .tip { display: none; }
+  .ctl { margin-left: auto; }
+  .ctl button { padding: 6px 12px; }
+  .lab { font-size: 10.5px; }
+  section { min-height: 0; padding: 44px 0 52px; }
+  section:last-of-type { padding-bottom: 30vh; }
+}
+@media (prefers-reduced-motion: reduce) { #gl, .lab { transition: none; } }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="stage" id="stage" aria-label="3D model of the watch">
+    <div class="stage-top"><span id="fig">01 / 15 · The watch</span><a href="/">← Priyesh Salian</a></div>
+    <div class="view">
+      <canvas id="gl" tabindex="0" role="img" aria-label="A 3D mechanical watch that comes apart layer by layer as the page scrolls. Drag or use the arrow keys to turn it."></canvas>
+      <div id="labels" aria-hidden="true"></div>
+      <p class="no-gl-msg">The 3D model needs WebGL, which this browser has turned off. The text still covers everything.</p>
+    </div>
+    <div class="stage-foot">
+      <span class="tip">Drag to turn</span>
+      <div class="ctl">
+        <button type="button" id="run" aria-pressed="false">Pause</button>
+        <button type="button" id="slow" aria-pressed="false">Slow motion</button>
+      </div>
+    </div>
+  </aside>
+
+  <article>
+    <section data-s="0">
+      <p class="kicker">A teardown in fifteen steps</p>
+      <h1>Inside a mechanical watch</h1>
+      <p class="lede">A mechanical watch keeps time with no battery and no chip. A wound spring pushes a chain of wheels, and one small wheel swinging back and forth lets that push out a little at a time.</p>
+      <p>Everything else in the case is there to hold those parts in place, protect them, or show you the result. Scroll down and the watch comes apart, one layer at a time, from the glass on the front to the glass on the back.</p>
+      <p class="hint">The watch beside this text is running. Its hands were set to your clock when the page loaded. Drag it to turn it around.</p>
+    </section>
+
+    <section data-s="1">
+      <p class="kicker">Overview</p>
+      <h2>Thirteen layers, front to back</h2>
+      <p>Pulled apart along its axis, a simple automatic watch is a stack: crystal, case, hands, dial, a few wheels under the dial, the mainplate, the working parts fixed to its back, the bridges that hold them down, a winding rotor, and the caseback. A plain three-hand watch has around 130 parts in all.</p>
+      <p>The energy takes one route through that stack:</p>
+      <dl class="path">
+        <dt>Mainspring</dt><dd>stores what you put in by winding.</dd>
+        <dt>Gear train</dt><dd>trades the spring's slow, strong turn for fast, weak ones.</dd>
+        <dt>Escapement</dt><dd>lets the train move one small step at a time.</dd>
+        <dt>Balance</dt><dd>decides how often those steps happen.</dd>
+        <dt>Hands</dt><dd>are simply fixed to wheels that turn at the right speed.</dd>
+      </dl>
+      <p>The rest of this page follows the stack from the outside in.</p>
+    </section>
+
+    <section data-s="2">
+      <p class="kicker">Layers 1 and 2</p>
+      <h2>Crystal and case</h2>
+      <p>The crystal is the window. On most modern watches it is synthetic sapphire, which is grown as a single crystal and then sawn and polished. Sapphire rates 9 on the Mohs hardness scale, so almost nothing you meet in a day will scratch it. Hard is not the same as tough, though: a sharp knock on a corner can still chip or crack it. Older and cheaper watches use acrylic or mineral glass, which scratch more easily but cost far less to replace.</p>
+      <p>The case is usually three pieces: a bezel that holds the crystal, a middle that carries the lugs for the strap, and a back. Rubber gaskets sit at every joint. The crown on the side is the only control. Turn it to wind the spring; pull it out and it disconnects from the winding and turns the hands.</p>
+      <div class="fact"><b>Why steel?</b> Most cases are 316L stainless steel. It resists sweat and sea water, takes both a mirror polish and a brushed finish, and can be refinished when it gets worn.</div>
+    </section>
+
+    <section data-s="3">
+      <p class="kicker">Layer 3</p>
+      <h2>The dial</h2>
+      <p>The dial is a thin metal disc, commonly brass and well under a millimetre thick. Two small posts on its back, called dial feet, slot into the mainplate and are pinched by screws, so the printing lines up with the wheels behind it.</p>
+      <p>That alignment explains the layout. The hour and minute hands sit in the middle because their wheels share the central axis of the movement. The small seconds dial sits at six o'clock on this watch because that is where the fourth wheel happens to be, and the seconds hand is pressed straight onto it.</p>
+      <p>Markings are usually pad-printed: a soft silicone pad lifts ink out of an engraved plate and sets it down on the dial. The raised hour markers on better dials are separate pieces with tiny feet, riveted through from behind.</p>
+    </section>
+
+    <section data-s="4">
+      <p class="kicker">Layer 4</p>
+      <h2>The hands</h2>
+      <p>Nothing screws a hand on. Each one is a press fit: the hour hand grips a short tube on the hour wheel, the minute hand grips the cannon pinion that pokes through it, and the seconds hand grips the tip of the fourth wheel's axle. They are stacked a fraction of a millimetre apart and must clear one another, the dial and the crystal all the way round.</p>
+      <p>These hands are blued steel. The blue is not paint. Polished steel heated to about 300&nbsp;°C grows a thin oxide layer that looks cornflower blue, and the watchmaker has to take it off the heat within a second or two of the colour arriving. Go further and it turns pale grey; stop early and it is purple. The layer also slows rust, which is why the practice began.</p>
+    </section>
+
+    <section data-s="5">
+      <p class="kicker">Layer 5</p>
+      <h2>Motion works</h2>
+      <p>Lift the dial and three small wheels are sitting on the front of the mainplate. They are the motion works, and their only job is arithmetic: the minute hand turns once an hour, so the hour hand must turn once in twelve.</p>
+      <p>The <b>cannon pinion</b> is a tube pushed onto the central axle. It carries the minute hand and drives the <b>minute wheel</b> beside it, which in turn drives the <b>hour wheel</b>, a larger wheel that sits loosely over the cannon pinion like a sleeve.</p>
+      <table class="ratios">
+        <tr><th>Step</th><th>Teeth</th><th>Slows by</th></tr>
+        <tr><td>Cannon pinion to minute wheel</td><td>12 to 36</td><td>3</td></tr>
+        <tr><td>Minute pinion to hour wheel</td><td>10 to 40</td><td>4</td></tr>
+        <tr><td>Total</td><td></td><td>12</td></tr>
+      </table>
+      <p>The cannon pinion only grips its axle by friction. That is deliberate. When you set the time, the crown turns these wheels and the cannon pinion slips on the axle, so the hands move without forcing the gear train behind them.</p>
+    </section>
+
+    <section data-s="6">
+      <p class="kicker">Layer 6</p>
+      <h2>The mainplate</h2>
+      <p>Now the watch is turned over, and from here on you are looking at it from the back. The mainplate is the foundation of the movement: a brass disc, plated to stop it tarnishing, with every hole, recess and post machined to within a few thousandths of a millimetre. Each wheel's position is decided here.</p>
+      <p>The red dots are jewels. They are synthetic ruby, drilled and pressed into the plate, and each one is a bearing for the tip of an axle. Polished ruby against polished steel has very little friction and hardly wears, and the cup shape holds a tiny drop of oil in place by surface tension. A basic hand-wound movement has 17 of them.</p>
+      <div class="fact"><b>Perlage.</b> The overlapping circles are a traditional finish, made by touching a spinning abrasive peg to the plate, moving over a little, and repeating. Most of it ends up hidden under other parts.</div>
+    </section>
+
+    <section data-s="7">
+      <p class="kicker">Layer 7</p>
+      <h2>Mainspring and barrel</h2>
+      <p>The power source is a ribbon of spring alloy, roughly a third of a metre long and about a tenth of a millimetre thick, coiled inside a toothed drum called the barrel. The lid is left off here so you can see it.</p>
+      <p>The inner end of the spring hooks onto the central arbor and the outer end is held against the barrel wall. Winding turns the arbor and tightens the coil. A ratchet stops the arbor turning back, so the only way the spring can relax is by turning the barrel itself, and the teeth around the barrel's rim pass that turn to the first wheel of the train.</p>
+      <p>It turns slowly. This barrel goes round once in six hours, and a full wind lasts around 40 hours in a typical watch. The catch is that a spring pulls harder when it is fully wound than when it is nearly spent, and a good part of watch design is about keeping the rate steady anyway.</p>
+    </section>
+
+    <section data-s="8">
+      <p class="kicker">Layer 8</p>
+      <h2>The gear train</h2>
+      <p>Four wheels connect the barrel to the escapement. Each large wheel drives a small pinion on the next axle, so every step is faster and weaker than the one before.</p>
+      <table class="ratios">
+        <tr><th>Wheel</th><th>Drives</th><th>One turn takes</th></tr>
+        <tr><td>Barrel, 72 teeth</td><td>centre pinion, 12</td><td>6 hours</td></tr>
+        <tr><td>Centre wheel, 80</td><td>third pinion, 10</td><td>1 hour</td></tr>
+        <tr><td>Third wheel, 75</td><td>fourth pinion, 10</td><td>7.5 minutes</td></tr>
+        <tr><td>Fourth wheel, 70</td><td>escape pinion, 7</td><td>1 minute</td></tr>
+        <tr><td>Escape wheel, 15</td><td>pallet fork</td><td>6 seconds</td></tr>
+      </table>
+      <p>Two of those speeds are the whole point. The centre wheel turns once an hour, so the minute hand rides on its axle. The fourth wheel turns once a minute, so the seconds hand rides on that one.</p>
+      <p>From barrel to escape wheel the speed goes up 3,600 times, and the turning force drops by the same factor. By the last wheel there is barely enough push to flick a hair, which is all the escapement needs.</p>
+    </section>
+
+    <section data-s="9">
+      <p class="kicker">Layer 9</p>
+      <h2>The escapement</h2>
+      <p>Left alone, the train would spin down in seconds. The escapement is the brake that stops it and lets it go again, five times a second in this watch. Slow motion is switched on here so you can follow it.</p>
+      <p>The <b>escape wheel</b> has fifteen hooked teeth. The <b>pallet fork</b> rocks between two positions, and each of its arms ends in a ruby pallet. At rest, one pallet blocks a tooth and the whole train is locked. When the balance swings through its centre, a pin under it knocks the fork across. The blocked tooth slides off its pallet, and as it slides it shoves the fork, which passes a small kick back to the balance. Then the other pallet drops into the wheel's path and catches the next tooth.</p>
+      <p>That catch is the tick you hear. Each tick lets the escape wheel advance half a tooth, and each one returns to the balance the little energy it lost to friction on the last swing.</p>
+      <div class="fact"><b>An old design.</b> This is the lever escapement, devised by the English watchmaker Thomas Mudge in the 1750s. Nearly every mechanical watch made today still uses a version of it.</div>
+    </section>
+
+    <section data-s="10">
+      <p class="kicker">Layer 10</p>
+      <h2>Balance and hairspring</h2>
+      <p>If the escapement is the brake, the balance is the clock. It is a weighted wheel on a very fine axle, with a spiral spring fixed to it at the centre and to the movement at its outer end. Push the wheel one way and the spring winds up and pushes it back; it overshoots, the spring unwinds and pulls it back again.</p>
+      <p>The useful property is that the time for one swing depends on the weight of the wheel and the stiffness of the spring, and hardly at all on how hard the wheel was pushed. So a watch that is nearly run down ticks at almost the same rate as one fully wound.</p>
+      <p>This balance makes 18,000 half-swings an hour, the traditional rate. Many modern watches run at 21,600 or 28,800. A watchmaker adjusts the rate by changing either the working length of the hairspring or the weight around the rim, which is what the small screws are for.</p>
+      <div class="fact"><b>How good is good?</b> There are 86,400 seconds in a day. A watch certified as a chronometer by the Swiss testing body COSC must average between 4 seconds slow and 6 seconds fast per day, which is better than 99.99 percent accurate.</div>
+    </section>
+
+    <section data-s="11">
+      <p class="kicker">Layer 11</p>
+      <h2>The bridges</h2>
+      <p>Every axle so far has had only one end supported, in the mainplate. The bridges hold the other ends. They are plates of the same plated brass, screwed down onto posts, each carrying the upper jewels for the wheels beneath it.</p>
+      <p>This movement has three. The <b>barrel bridge</b> covers the barrel and the centre wheel. The <b>train bridge</b> covers the third, fourth and escape wheels. The <b>balance cock</b> reaches out over the balance alone; a bridge fixed at one end only is called a cock. Splitting them up means a watchmaker can lift out one section without disturbing the rest.</p>
+      <p>Bridges are also where a movement is dressed up. The broad bands are Geneva stripes, the edges are cut to a polished bevel, the jewels sit in gold rings and the screws are blued. None of it makes the watch keep better time.</p>
+    </section>
+
+    <section data-s="12">
+      <p class="kicker">Layer 12</p>
+      <h2>The rotor</h2>
+      <p>An automatic watch winds itself. The rotor is a half-disc, pivoted at the centre of the movement and heavy at the rim, so it always wants to hang downwards. Each time your wrist moves, the watch turns around the rotor, and a small set of gears turns that relative motion into winding of the mainspring.</p>
+      <p>Because you never stop moving, an automatic would overwind and snap its spring if the outer end were hooked to the barrel wall. So that end is a sprung brake that grips the wall until the spring is full and then slips.</p>
+      <div class="fact"><b>Dates.</b> Self-winding pocket watches were made in the 1770s. John Harwood patented a self-winding wristwatch in the 1920s, and Rolex introduced a rotor free to turn through a full circle in 1931, which is the form used ever since.</div>
+      <p class="hint">On this model the rotor swings freely for show. The winding gears that link it to the barrel are left out to keep the view clear.</p>
+    </section>
+
+    <section data-s="13">
+      <p class="kicker">Layer 13</p>
+      <h2>The caseback</h2>
+      <p>The back closes the case. Some press on, some are held by small screws, and on watches built for water the back threads into the case and squeezes a gasket as it tightens.</p>
+      <p>For most of the wristwatch's history the back was solid metal. A sapphire window like this one became common later, and it changed how movements are made: once the owner could see the bridges and rotor, makers began finishing them to be looked at.</p>
+      <p>The seals and the oil do not last for ever. Makers generally suggest a service every five to ten years, when a watchmaker takes the whole movement apart, cleans every piece, oils the bearings one drop at a time and puts it back together.</p>
+    </section>
+
+    <section data-s="14">
+      <p class="kicker">Reassembled</p>
+      <h2>Back together</h2>
+      <p>Closed up, the watch gives away very little. The spring, the train and the escapement are hidden behind a dial on one side and bridges on the other, and the only sign of them is a seconds hand moving in five small steps a second.</p>
+      <p>The whole machine is one idea repeated: a spring that wants to unwind, and a swinging wheel that only lets it do so on schedule.</p>
+      <p class="end">The watch on this page is a 3D model drawn in code for this site. It is a simplified three-hand automatic, not a copy of any real calibre: the tooth counts and speeds are true to the text, and the layout is tidied so each part can be seen.<br><br>
+      To go much deeper into how a movement works, read Bartosz Ciechanowski's <a href="https://ciechanow.ski/mechanical-watch/" target="_blank" rel="noopener">Mechanical Watch</a>.<br><br>
+      <a href="/">Back to priyesh12salian.github.io</a></p>
+    </section>
+  </article>
+</div>
+<noscript><p style="padding:20px">The 3D model needs JavaScript. The text above covers everything without it.</p></noscript>
+<script type="module" src="watch.js"></script>
+</body>
+</html>
